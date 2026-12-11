@@ -1,3 +1,4 @@
+import csv
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -6,26 +7,24 @@ from pathlib import Path
 @dataclass(frozen=True)
 class QRCodeReader: #Atributos necessários para a leitura do QRCode
     plataforma: str
-    url: str 
+    url: str
     categoria: str
 
 #Criar uma função de retorno do Qrcode
-def ler_linhas(csv_path: "data.links.csv") -> list[QRCodeReader]:
-    with open(csv_path, "r") as file:
-        linhas = file.readlines()
-
-#Limpar os dados e retornar uma lista de objetos
+def ler_linhas(csv_path: Path) -> list[QRCodeReader]:
     resultado = []
-    for linha in linhas:
-         campos = linha.split(";")
-         campos_limpos = [campo.strip() for campo in campos]
-         plataforma, url, categoria = campos_limpos
-         resultado.append(QRCodeReader(plataforma, url, categoria.lower()))
+    with open(csv_path, "r", encoding="utf-8", newline="") as file:
+
+        #Limpar os dados e retornar uma lista de objetos
+        for campos in csv.reader(file, delimiter=";"):
+            campos_limpos = [campo.strip() for campo in campos]
+            if len(campos_limpos) != 3: # Verifica se a linha possui 3 campos, caso contrário, ignora a linha
+                continue
+            plataforma, url, categoria = campos_limpos
+            resultado.append(QRCodeReader(plataforma, url, categoria.lower()))
     return resultado
 
-   
-for reader in ler_linhas("data/links.csv"):
+#Caminho de leitura do CSV e teste da função (só roda se o arquivo for executado direto)
+if __name__ == "__main__":
+    for reader in ler_linhas(Path("data/links.csv")):
         print(f"Lendo QRCode {reader}")
-
-#Caminho de leitura do CSV
-csv_path = Path("data/links.csv")
